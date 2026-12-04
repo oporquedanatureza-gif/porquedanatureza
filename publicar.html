@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Publicar no TikTok - O Porquê da Natureza</title>
+<style>
+body{font-family:system-ui,Segoe UI,Arial,sans-serif;background:#f6faf9;color:#14213d;margin:0}
+main{max-width:720px;margin:0 auto;padding:24px}
+h1{color:#1FA89A;margin-bottom:4px}
+.card{background:#fff;border-radius:14px;padding:18px 20px;margin:16px 0;box-shadow:0 2px 8px #0001}
+label{display:block;font-weight:600;margin:12px 0 4px}
+select,textarea{width:100%;padding:10px;border:1px solid #ccd;border-radius:8px;font-size:15px;box-sizing:border-box}
+button{background:#FF6FA3;color:#fff;border:0;border-radius:10px;padding:12px 22px;font-size:16px;font-weight:700;cursor:pointer}
+button:disabled{background:#bbb;cursor:not-allowed}
+.row{display:flex;gap:10px;align-items:center;margin:6px 0}
+.muted{color:#667;font-size:14px}
+video{width:100%;max-width:300px;border-radius:10px;background:#000}
+#user{display:flex;gap:12px;align-items:center}
+#user img{width:48px;height:48px;border-radius:50%}
+.err{color:#b00020}
+.ok{color:#0a7d4f}
+</style>
+</head>
+<body>
+<main>
+<h1>Publicar no TikTok</h1>
+<p class="muted">Ferramenta pessoal do canal O Porquê da Natureza. O vídeo só é publicado depois que o dono confirma abaixo.</p>
+<div class="card" id="passo1">
+<h2>1. Conta do TikTok</h2>
+<div id="semLogin"><p>Entre com sua conta do TikTok para autorizar o app.</p>
+<button id="btnLogin">Entrar com TikTok</button></div>
+<div id="user" hidden><img id="avatar" alt=""><div>Publicando como <b id="nick"></b><div class="muted" id="arroba"></div></div></div>
+<p id="msgServ" class="muted"></p>
+</div>
+<div class="card" id="passo2" hidden>
+<h2>2. Vídeo e detalhes</h2>
+<label for="selVideo">Vídeo</label>
+<select id="selVideo"></select>
+<p><video id="prev" controls playsinline></video></p>
+<label for="titulo">Legenda</label>
+<textarea id="titulo" rows="3" maxlength="2200"></textarea>
+<label for="priv">Quem pode ver este vídeo</label>
+<select id="priv"><option value="">Selecione...</option></select>
+<label>Permitir que os usuários:</label>
+<div class="row"><input type="checkbox" id="com"><label for="com" style="margin:0;font-weight:400">Comentem</label></div>
+<div class="row"><input type="checkbox" id="duet"><label for="duet" style="margin:0;font-weight:400">Façam Dueto</label></div>
+<div class="row"><input type="checkbox" id="stitch"><label for="stitch" style="margin:0;font-weight:400">Façam Stitch</label></div>
+<div class="row" style="margin-top:14px"><input type="checkbox" id="comercial"><label for="comercial" style="margin:0">Divulgar conteúdo comercial</label></div>
+<div id="boxCom" hidden style="margin-left:24px">
+<div class="row"><input type="checkbox" id="marcaPropria"><label for="marcaPropria" style="margin:0;font-weight:400">Sua marca (você promove seus próprios produtos ou serviços)</label></div>
+<div class="row"><input type="checkbox" id="marcaTerceiros"><label for="marcaTerceiros" style="margin:0;font-weight:400">Conteúdo de marca (você promove outra marca)</label></div>
+<p class="muted" id="avisoCom"></p>
+</div>
+<p class="muted" id="declaracao">Ao publicar, você concorda com a <a href="https://www.tiktok.com/legal/page/global/music-usage-confirmation/pt" target="_blank" rel="noopener">Confirmação de Uso de Música do TikTok</a>.</p>
+<button id="btnPub" disabled>Publicar no TikTok</button>
+<p id="estado"></p>
+</div>
+<p class="muted"><a href="index.html">Início</a> · <a href="privacy.html">Privacidade</a> · <a href="terms.html">Termos</a></p>
+</main>
+<script>
+var API="http://localhost:8765";
+var CLIENT_KEY="sbaw2zvy0wfg5jcvln";
+var REDIRECT="https://oporquedanatureza-gif.github.io/porquedanatureza/callback.html";
+var $=function(i){return document.getElementById(i)};
+function j(u,o){return fetch(API+u,o).then(function(r){return r.json()})}
+$("btnLogin").onclick=function(){
+location.href="https://www.tiktok.com/v2/auth/authorize/?client_key="+CLIENT_KEY+"&scope=user.info.basic,video.upload,video.publish&response_type=code&redirect_uri="+encodeURIComponent(REDIRECT)+"&state=painel";
+};
+function atualizaBtn(){
+var ok=$("priv").value!=="";
+if($("comercial").checked){ok=ok&&($("marcaPropria").checked||$("marcaTerceiros").checked)}
+$("btnPub").disabled=!ok;
+}
+$("priv").onchange=atualizaBtn;
+$("comercial").onchange=function(){$("boxCom").hidden=!$("comercial").checked;atualizaBtn();
+$("avisoCom").textContent=$("comercial").checked?"Escolha ao menos uma opção.":""};
+$("marcaPropria").onchange=$("marcaTerceiros").onchange=function(){
+var t=$("marcaTerceiros").checked;
+$("declaracao").innerHTML='Ao publicar, você concorda com a '+(t?'<a href="https://www.tiktok.com/legal/page/global/bc-policy/pt" target="_blank" rel="noopener">Política de Conteúdo de Marca</a> e a ':'')+'<a href="https://www.tiktok.com/legal/page/global/music-usage-confirmation/pt" target="_blank" rel="noopener">Confirmação de Uso de Música do TikTok</a>.';
+atualizaBtn();
+};
+var NOMES={PUBLIC_TO_EVERYONE:"Todos",MUTUAL_FOLLOW_FRIENDS:"Amigos (seguidores mútuos)",FOLLOWER_OF_CREATOR:"Seguidores",SELF_ONLY:"Somente eu"};
+function iniciar(){
+j("/ping").then(function(p){
+if(!p.logado){$("msgServ").textContent="Faça login para continuar.";return}
+return j("/creator").then(function(c){
+if(c.erro||!c.creator_nickname){$("msgServ").textContent="Faça login para continuar.";return}
+$("semLogin").hidden=true;$("user").hidden=false;
+$("nick").textContent=c.creator_nickname;$("arroba").textContent="@"+c.creator_username;
+if(c.creator_avatar_url)$("avatar").src=c.creator_avatar_url;
+(c.privacy_level_options||[]).forEach(function(o){var op=document.createElement("option");op.value=o;op.textContent=NOMES[o]||o;$("priv").appendChild(op)});
+if(c.comment_disabled){$("com").disabled=true}
+if(c.duet_disabled){$("duet").disabled=true}
+if(c.stitch_disabled){$("stitch").disabled=true}
+return j("/videos").then(function(v){
+v.forEach(function(x){var op=document.createElement("option");op.value=x.id;op.textContent=x.id;op.dataset.t=x.legenda;$("selVideo").appendChild(op)});
+$("passo2").hidden=false;trocaVideo();
+});
+});
+}).catch(function(){$("msgServ").textContent="Servidor local desligado. Abra o programa do canal no computador do dono."});
+}
+function trocaVideo(){
+var o=$("selVideo").selectedOptions[0];if(!o)return;
+$("prev").src=API+"/video/"+o.value;$("titulo").value=o.dataset.t||"";
+}
+$("selVideo").onchange=trocaVideo;
+$("btnPub").onclick=function(){
+$("btnPub").disabled=true;$("estado").className="";$("estado").textContent="Enviando...";
+j("/publish",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({
+id:$("selVideo").value,titulo:$("titulo").value,privacidade:$("priv").value,
+comentarios:$("com").checked,duet:$("duet").checked,stitch:$("stitch").checked,
+marca_propria:$("marcaPropria").checked&&$("comercial").checked,
+marca_terceiros:$("marcaTerceiros").checked&&$("comercial").checked})
+}).then(function(r){
+if(!r.job){$("estado").className="err";$("estado").textContent="Erro: "+(r.erro||"falha");return}
+var t=setInterval(function(){j("/status?job="+r.job).then(function(s){
+$("estado").textContent="Estado: "+s.etapa+(s.progresso?" "+s.progresso+"%":"");
+if(s.etapa==="concluido"){clearInterval(t);$("estado").className="ok";$("estado").textContent="Publicado no TikTok! Pode levar alguns minutos para aparecer no perfil."}
+if(s.etapa==="erro"){clearInterval(t);$("estado").className="err";$("estado").textContent="Erro: "+s.erro}
+})},3000);
+});
+};
+iniciar();
+</script>
+</body>
+</html>
